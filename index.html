@@ -97,7 +97,7 @@ async function entrar(){
  try{
   var r=await SB.auth.signInWithPassword({email:e,password:p});
   S.busy=false;
-  if(r.error){S.err=/fetch|network/i.test(r.error.message)?'No se pudo conectar con Supabase ('+r.error.message+'). Revisá tu internet y que el proyecto esté activo.':'Correo o contraseña incorrectos.';render();return}
+  if(r.error){S.err=/fetch|network/i.test(r.error.message)?'No se pudo conectar con Supabase ('+r.error.message+'). Revisá tu internet y que el proyecto esté activo.':'No se pudo ingresar: '+r.error.message;render();return}
   S.user=r.data.user;await cargar();
  }catch(x){S.busy=false;S.err='No se pudo conectar: '+(x&&x.message||x);render()}
 }
