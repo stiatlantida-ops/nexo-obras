@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXO Obras</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#161819;--card:#242729;--line:#3a3e41;--lime:#c6f135;--ink:#f2f4f0;--mute:#9aa09a;--warn:#ff8a3d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:'Barlow',system-ui,sans-serif;font-size:18px}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:16px 16px 24px}
+h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;letter-spacing:.2px}
+h1{font-size:34px;font-weight:800}
+h2{font-size:26px;font-weight:700;margin:22px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.logo{width:40px;height:40px;background:var(--lime);color:#111;font:800 26px 'Barlow Condensed',sans-serif;display:grid;place-items:center;border-radius:6px}
+.sub{color:var(--mute);font-size:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--card);border-left:6px solid var(--lime);border-radius:6px;padding:12px 14px}
+.stat b{display:block;font:800 36px/1 'Barlow Condensed',sans-serif}
+.stat span{color:var(--mute);font-size:15px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:76px;border:0;border-radius:8px;background:var(--card);color:var(--ink);font:700 22px 'Barlow Condensed',sans-serif;text-align:left;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:2px solid var(--line)}
+.btn.main{background:var(--lime);color:#111;border-color:var(--lime)}
+.btn small{font:500 14px 'Barlow',sans-serif;opacity:.75}
+.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.card{background:var(--card);border-radius:8px;padding:14px;margin-bottom:10px;border:2px solid var(--line)}
+.obra{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tag{background:var(--lime);color:#111;font-weight:700;font-size:14px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.tag.pause{background:var(--warn)}
+.bar{height:14px;background:#111;border-radius:7px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--lime)}
+.bar i.over{background:var(--warn)}
+.big{font:800 40px/1 'Barlow Condensed',sans-serif}
+.back{background:none;border:0;color:var(--lime);font:700 20px 'Barlow Condensed',sans-serif;padding:8px 0;cursor:pointer;min-height:48px}
+.act{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.act:first-of-type{border-top:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+.seg button{min-height:72px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 28px 'Barlow Condensed',sans-serif;cursor:pointer}
+.seg button.on{background:var(--lime);color:#111;border-color:var(--lime)}
+label{display:block;color:var(--mute);margin:14px 0 6px;font-size:16px}
+input,select{width:100%;min-height:64px;background:var(--card);border:2px solid var(--line);border-radius:8px;color:var(--ink);font:600 26px 'Barlow',sans-serif;padding:0 14px}
+.cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat button{min-height:56px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Barlow',sans-serif;cursor:pointer}
+.cat button.on{border-color:var(--lime);color:var(--lime)}
+.save{width:100%;min-height:80px;margin-top:20px;background:var(--lime);color:#111;border:0;border-radius:8px;font:800 30px 'Barlow Condensed',sans-serif;cursor:pointer}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:448px;margin:auto;background:var(--lime);color:#111;font:700 24px 'Barlow Condensed',sans-serif;padding:16px;border-radius:8px;text-align:center}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:#0f1011;border-top:2px solid var(--line)}
+nav button{min-height:72px;background:none;border:0;color:var(--mute);font:700 17px 'Barlow Condensed',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2}
+nav button.on{color:var(--lime);box-shadow:inset 0 4px 0 var(--lime)}
+.msg{padding:12px 14px;border-radius:8px;margin-bottom:10px;max-width:90%}
+.me{background:var(--lime);color:#111;margin-left:auto;font-weight:600}
+.ia{background:var(--card);border:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{min-height:48px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:none;color:var(--ink);font:500 16px 'Barlow',sans-serif;cursor:pointer}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+.err{color:var(--warn);margin-top:12px;font-weight:600}.lg{padding-top:40px}
+</style>
+</head>
+<body>
+<div id="app"><main id="v"></main>
+<nav id="nav"></nav></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js"></script>
+<script>
+var SB=supabase.createClient('https://sodsydfwstwnzgutkrpn.supabase.co','sb_publishable_xW8bb7mTi0l1aSSIvy8Xcg_V8bHcsbC');
+var S={obras:[],mov:[],view:'home',sel:null,tipo:'Gasto',cat:'Materiales',toast:'',user:null,err:'',busy:false};
+var $=function(x){return document.getElementById(x)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function m(n){return '$ '+Math.round(n).toLocaleString('es-UY')}
+function ob(id){return S.obras.filter(function(o){return o.id===id})[0]}
+function gastos(o){return S.mov.filter(function(x){return x.obra_id===o.id&&x.tipo==='gasto'})}
+function tot(o){return gastos(o).reduce(function(a,x){return a+Number(x.monto||0)},0)}
+function porCat(o,c){return gastos(o).filter(function(x){return x.categoria===c}).reduce(function(a,x){return a+Number(x.monto||0)},0)}
+function horasMes(){var d=new Date();return S.mov.filter(function(x){var f=new Date(x.created_at);return x.tipo==='horas'&&f.getMonth()===d.getMonth()&&f.getFullYear()===d.getFullYear()}).reduce(function(a,x){return a+Number(x.horas||0)},0)}
+function cuando(t){var f=new Date(t),h=new Date();if(f.toDateString()===h.toDateString())return 'Hoy';var a=new Date(h-864e5);return f.toDateString()===a.toDateString()?'Ayer':f.toLocaleDateString('es-UY')}
+var ic={home:'<path d="M3 11l9-8 9 8v10H3z"/>',obras:'<path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/>',add:'<path d="M12 4v16M4 12h16"/>',ia:'<path d="M4 5h16v11H9l-5 4z"/>'};
+function nav(){
+ if(!S.user){$('nav').innerHTML='';return}
+ var t=[['home','Inicio'],['obras','Obras'],['add','Registrar'],['ia','Asistente']];
+ $('nav').innerHTML=t.map(function(x){return '<button class="'+(S.view===x[0]||(x[0]==='obras'&&(S.view==='det'||S.view==='nueva'))?'on':'')+'" onclick="go(\''+x[0]+'\')"><svg viewBox="0 0 24 24">'+ic[x[0]]+'</svg>'+x[1]+'</button>'}).join('');
+}
+function go(v,id){S.view=v;if(id)S.sel=id;render();$('v').scrollTop=0}
+function login(){
+ return '<div class="lg"><div class="brand"><div class="logo">N</div><h1>NEXO Obras</h1></div><div class="sub">Ingresá con tu usuario</div>'
+ +'<label for="em">Correo</label><input id="em" type="email" autocomplete="username" inputmode="email">'
+ +'<label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')entrar()">'
+ +'<button class="save" onclick="entrar()">'+(S.busy?'Ingresando...':'Ingresar')+'</button><div class="err">'+esc(S.err)+'</div></div>';
+}
+async function entrar(){
+ S.busy=true;S.err='';render();var e=$('em').value.trim(),p=$('pw').value;
+ try{
+  var r=await SB.auth.signInWithPassword({email:e,password:p});
+  S.busy=false;
+  if(r.error){S.err=/fetch|network/i.test(r.error.message)?'No se pudo conectar con Supabase ('+r.error.message+'). Revisá tu internet y que el proyecto esté activo.':'Correo o contraseña incorrectos.';render();return}
+  S.user=r.data.user;await cargar();
+ }catch(x){S.busy=false;S.err='No se pudo conectar: '+(x&&x.message||x);render()}
+}
+async function salir(){await SB.auth.signOut();S.user=null;S.obras=[];S.mov=[];render()}
+async function cargar(){
+ var a=await SB.from('obras').select('*').order('id');
+ var b=await SB.from('movimientos').select('*').order('created_at',{ascending:false}).limit(1000);
+ if(a.error||b.error){S.toast='No se pudieron cargar los datos. Revisá la conexión.'}
+ S.obras=a.data||[];S.mov=b.data||[];if(!S.sel&&S.obras[0])S.sel=S.obras[0].id;render();
+}
+function home(){
+ var g=S.obras.reduce(function(a,o){return a+tot(o)},0);
+ return '<div class="brand"><div class="logo">N</div><div><h1>NEXO Obras</h1><div class="sub">Panel de administración</div></div></div>'
+ +'<div class="stats"><div class="stat"><b>'+S.obras.filter(function(o){return o.estado!=='Pausada'}).length+'</b><span>Obras activas</span></div><div class="stat"><b>'+m(g)+'</b><span>Gastos acumulados</span></div><div class="stat"><b>'+horasMes()+' h</b><span>Horas del mes</span></div><div class="stat"><b>'+S.mov.length+'</b><span>Movimientos</span></div></div>'
+ +'<h2>Accesos rápidos</h2><div class="quick">'
+ +'<button class="btn main" onclick="S.tipo=\'Gasto\';go(\'add\')">Registrar gasto<small>Menos de 10 segundos</small></button>'
+ +'<button class="btn main" onclick="S.tipo=\'Horas\';go(\'add\')">Cargar jornada<small>Horas del día</small></button>'
+ +'<button class="btn" onclick="go(\'obras\')">Mis obras<small>'+S.obras.length+' proyectos</small></button>'
+ +'<button class="btn" onclick="go(\'ia\')">Preguntarle a NEXO<small>Asistente</small></button></div>'
+ +'<button class="back" style="margin-top:18px" onclick="salir()">Cerrar sesión</button>';
+}
+function lista(){
+ return '<h1>Obras</h1><div class="sub" style="margin-bottom:14px">Tocá una obra para ver el detalle</div><button class="btn main" style="width:100%;margin-bottom:14px" onclick="go(\'nueva\')">+ Nueva obra</button>'+(S.obras.map(function(o){
+  var t=tot(o),pc=Math.min(100,t/o.presupuesto*100);
+  return '<button class="card obra" onclick="go(\'det\',\''+esc(o.id)+'\')"><div class="row"><h3 style="font-size:28px">'+esc(o.nombre)+'</h3><span class="tag'+(o.estado==='Pausada'?' pause':'')+'">'+esc(o.estado)+'</span></div><div class="sub">'+esc(o.id)+' · '+esc(o.lugar)+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="row"><span>Gastado '+m(t)+'</span><span class="sub">de '+m(o.presupuesto)+'</span></div></button>'}).join('')||'<div class="sub">Todavía no hay obras. Tocá «Nueva obra» para crear la primera.</div>');
+}
+function det(){
+ var o=ob(S.sel);if(!o)return lista();
+ var t=tot(o),s=o.presupuesto-t,pc=Math.min(100,t/o.presupuesto*100);
+ var a=S.mov.filter(function(x){return x.obra_id===o.id}).slice(0,8).map(function(x){return '<div class="act"><div>'+esc(x.descripcion||(x.tipo==='gasto'?'Gasto: '+x.categoria:'Jornada de trabajo'))+'<div class="sub">'+cuando(x.created_at)+'</div></div><b>'+(x.tipo==='gasto'?m(x.monto):x.horas+' h')+'</b></div>'}).join('')||'<div class="sub">Todavía no hay movimientos.</div>';
+ var cs=['Materiales','Mano de obra','Otros'].map(function(c){return '<div class="act"><span>'+c+'</span><b>'+m(porCat(o,c))+'</b></div>'}).join('');
+ return '<button class="back" onclick="go(\'obras\')">‹ Volver a obras</button><div class="row"><h1>'+esc(o.nombre)+'</h1><span class="tag'+(o.estado==='Pausada'?' pause':'')+'">'+esc(o.estado)+'</span></div><div class="sub">'+esc(o.id)+' · '+esc(o.cliente)+' · '+esc(o.lugar)+'</div>'
+ +'<div class="card" style="margin-top:14px"><div class="sub">Saldo de presupuesto</div><div class="big" style="color:'+(s<0?'var(--warn)':'var(--lime)')+'">'+m(s)+'</div><div class="bar"><i class="'+(s<0?'over':'')+'" style="width:'+pc+'%"></i></div><div class="row"><span>Gasto real '+m(t)+'</span><span class="sub">Presupuesto '+m(o.presupuesto)+'</span></div></div>'
+ +'<div class="card">'+cs+'</div>'
+ +'<button class="btn main" style="width:100%" onclick="go(\'add\')">Registrar en esta obra</button>'
+ +'<h2>Actividad</h2><div class="card">'+a+'</div>';
+}
+function nuevoCodigo(){var n=0;S.obras.forEach(function(o){var k=parseInt(String(o.id).replace(/\D/g,''),10);if(k>n)n=k});return 'PR-'+String(n+1).padStart(3,'0')}
+function nueva(){
+ return '<button class="back" onclick="go(\'obras\')">‹ Volver a obras</button><h1>Nueva obra</h1><div class="sub">Código asignado: '+nuevoCodigo()+'</div>'
+ +'<label for="nn">Nombre de la obra</label><input id="nn" placeholder="Ej: Casa Rodríguez">'
+ +'<label for="nc">Cliente</label><input id="nc" placeholder="Ej: Ana Rodríguez">'
+ +'<label for="nl">Lugar</label><input id="nl" placeholder="Ej: Piriápolis">'
+ +'<label for="np">Presupuesto ($)</label><input id="np" type="number" inputmode="decimal" placeholder="0">'
+ +'<label for="ne">Estado</label><select id="ne"><option>En ejecución</option><option>Pausada</option></select>'
+ +'<button class="save" id="sv" onclick="saveObra()">Guardar obra</button>';
+}
+async function saveObra(){
+ var n=$('nn').value.trim(),p=parseFloat($('np').value);
+ if(!n){$('nn').style.borderColor='var(--warn)';$('nn').focus();return}
+ if(!(p>=0)){$('np').style.borderColor='var(--warn)';$('np').focus();return}
+ $('sv').disabled=true;var id=nuevoCodigo();
+ var r=await SB.from('obras').insert({id:id,nombre:n,cliente:$('nc').value.trim()||null,lugar:$('nl').value.trim()||null,presupuesto:p,estado:$('ne').value});
+ if(r.error){S.toast='No se pudo crear la obra: '+(r.error.message||'error');render();clear();return}
+ S.sel=id;S.toast='Obra creada: '+n;S.view='det';await cargar();clear();
+}
+function add(){
+ var cats=['Materiales','Mano de obra','Otros'];
+ var f=S.tipo==='Gasto'
+  ?'<label for="imp">Importe</label><input id="imp" type="number" inputmode="decimal" placeholder="$ 0">'
+   +'<label>Categoría</label><div class="cat">'+cats.map(function(c){return '<button class="'+(S.cat===c?'on':'')+'" onclick="S.cat=\''+c+'\';render()">'+c+'</button>'}).join('')+'</div>'
+   +'<label for="desc">Descripción (opcional)</label><input id="desc" placeholder="Ej: cemento y arena">'
+  :'<label for="imp">Horas trabajadas</label><input id="imp" type="number" inputmode="decimal" placeholder="8">'
+   +'<label for="desc">Tarea (opcional)</label><input id="desc" placeholder="Ej: colado de losa">';
+ return '<h1>Registrar</h1><div class="seg" style="margin-top:12px">'+['Gasto','Horas'].map(function(t){return '<button class="'+(S.tipo===t?'on':'')+'" onclick="S.tipo=\''+t+'\';render()">'+t+'</button>'}).join('')+'</div>'
+ +'<label for="ob">Obra</label><select id="ob" onchange="S.sel=this.value">'+S.obras.map(function(o){return '<option value="'+esc(o.id)+'"'+(o.id===S.sel?' selected':'')+'>'+esc(o.id)+' · '+esc(o.nombre)+'</option>'}).join('')+'</select>'
+ +f+'<button class="save" id="sv" onclick="save()">Guardar '+(S.tipo==='Gasto'?'gasto':'jornada')+'</button>';
+}
+async function save(){
+ var v=parseFloat($('imp').value);
+ if(!(v>0)){$('imp').style.borderColor='var(--warn)';$('imp').focus();return}
+ var oid=$('ob').value,d=$('desc').value.trim(),g=S.tipo==='Gasto';
+ $('sv').disabled=true;
+ var row={obra_id:oid,tipo:g?'gasto':'horas',descripcion:d||null};
+ if(g){row.categoria=S.cat;row.monto=v}else{row.horas=v}
+ var r=await SB.from('movimientos').insert(row);
+ if(r.error){S.toast='No se guardó: '+(r.error.message||'error');render();clear();return}
+ S.sel=oid;S.toast=g?'Gasto guardado: '+m(v):'Jornada guardada: '+v+' h';S.view='det';await cargar();clear();
+}
+function clear(){setTimeout(function(){S.toast='';var t=document.querySelector('.toast');if(t)t.remove()},2200)}
+var chat=[];
+function ask(q){
+ var r,all=S.obras.reduce(function(a,x){return a+tot(x)},0),o=S.obras.filter(function(x){return q.toLowerCase().indexOf(x.nombre.toLowerCase())>-1})[0];
+ if(o){r='En '+o.nombre+' llevan gastado '+m(tot(o))+': materiales '+m(porCat(o,'Materiales'))+', mano de obra '+m(porCat(o,'Mano de obra'))+' y otros '+m(porCat(o,'Otros'))+'. Saldo: '+m(o.presupuesto-tot(o))+'.'}
+ else if(/saldo|presupuesto/i.test(q)){r=S.obras.map(function(x){return x.nombre+': saldo '+m(x.presupuesto-tot(x))}).join(' · ')}
+ else if(/hora/i.test(q)){r='Este mes se cargaron '+horasMes()+' horas en total.'}
+ else{r='Entre todas las obras van '+m(all)+' gastados.'}
+ chat.push({m:q,r:r});render();
+}
+function ia(){
+ var qs=S.obras.slice(0,2).map(function(o){return '¿Cuánto llevamos gastado en '+o.nombre+'?'}).concat(['¿Qué saldo queda por obra?','¿Cuántas horas van este mes?']);
+ return '<h1>Asistente NEXO</h1><div class="sub">Preguntá por tus obras</div><div class="chips">'+qs.map(function(q){return '<button onclick="ask(this.textContent)">'+esc(q)+'</button>'}).join('')+'</div>'
+ +chat.map(function(c){return '<div class="msg me">'+esc(c.m)+'</div><div class="msg ia">'+esc(c.r)+'</div>'}).join('')
+ +'<div class="note">Respuestas calculadas con los registros reales. La IA conversacional llega en una próxima versión.</div>';
+}
+function render(){
+ var h=!S.user?login():({home:home,obras:lista,det:det,nueva:nueva,add:add,ia:ia}[S.view])();
+ $('v').innerHTML=h+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');nav();
+}
+SB.auth.getSession().then(function(r){if(r.data.session){S.user=r.data.session.user;cargar()}else render()});
+</script>
+</body>
+</html>
