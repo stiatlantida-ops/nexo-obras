@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NEXO Obras</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#161819">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#161819;--card:#242729;--line:#3a3e41;--lime:#c6f135;--ink:#f2f4f0;--mute:#9aa09a;--warn:#ff8a3d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -197,6 +201,7 @@ function render(){
  var h=!S.user?login():({home:home,obras:lista,det:det,nueva:nueva,add:add,ia:ia}[S.view])();
  $('v').innerHTML=h+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');nav();
 }
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 SB.auth.getSession().then(function(r){if(r.data.session){S.user=r.data.session.user;cargar()}else render()});
 </script>
 </body>
