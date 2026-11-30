@@ -88,12 +88,12 @@ function nav(){
 function go(v,id){S.view=v;if(id)S.sel=id;render();$('v').scrollTop=0}
 function login(){
  return '<div class="lg"><div class="brand"><div class="logo">N</div><h1>NEXO Obras</h1></div><div class="sub">Ingresá con tu usuario</div>'
- +'<label for="em">Correo</label><input id="em" type="email" autocomplete="username" inputmode="email">'
+ +'<label for="em">Correo</label><input id="em" type="email" autocomplete="username" inputmode="email" value="'+esc(S.email||'')+'">'
  +'<label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')entrar()">'
  +'<button class="save" onclick="entrar()">'+(S.busy?'Ingresando...':'Ingresar')+'</button><div class="err">'+esc(S.err)+'</div></div>';
 }
 async function entrar(){
- S.busy=true;S.err='';render();var e=$('em').value.trim(),p=$('pw').value;
+ var e=$('em').value.trim(),p=$('pw').value;S.email=e;S.busy=true;S.err='';render();
  try{
   var r=await SB.auth.signInWithPassword({email:e,password:p});
   S.busy=false;
