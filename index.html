@@ -149,7 +149,7 @@ function dur(t){var k=Math.floor((Date.now()-new Date(t))/6e4);return k<60?k+' m
 function nav(){
  if(!S.user||!S.perfil||S.perfil.rol==='pendiente'){$('nav').innerHTML='';return}
  var t=adm()?[['home','Inicio'],['obras','Obras'],['add','Registrar'],['equipo','Equipo'],['gastos','Gastos'],['rep','Reportes']]:[['home','Inicio'],['tareas','Tareas'],['add','Registrar'],['avisos','Avisos']];
- var grp={obras:['det','nueva','editar','npres'],equipo:['trab','ntrab','ntarea'],rep:[]};
+ var grp={obras:['det','nueva','editar','npres','hedit'],equipo:['trab','ntrab','ntarea'],rep:[]};
  if(S.view==='fedit')(S.fback==='trab'?grp.equipo:grp.rep).push('fedit');
  $('nav').className=t.length>5?'n6':'';
  $('nav').innerHTML=t.map(function(x){var on=S.view===x[0]||(grp[x[0]]||[]).indexOf(S.view)>-1;return '<button class="'+(on?'on ':'')+(x[0]==='add'?'fab':'')+'" onclick="go(\''+x[0]+'\')">'+ico(x[0]==='tareas'?'tasks':(x[0]==='avisos'?'bell':(x[0]==='equipo'?'users':(x[0]==='gastos'?'money':x[0]))))+x[1]+'</button>'}).join('');
@@ -210,7 +210,7 @@ function home(){
  +fichaje()+atencion()
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")+q(0,'obras','Mis obras',S.obras.length+' proyectos',"go('obras')")+q(0,'ia','Preguntar a NEXO','Asistente',"go('ia')")+'</div>'
  +'<div class="sec">Actividad reciente</div><div class="card">'+rec+'</div>'
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.9 · horarios editables y reportes</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.0 · jornadas editables</div>';
 }
 function lista(){
  return '<h1>Obras</h1><div class="sub" style="margin:6px 0 16px">Tocá una obra para ver el detalle</div><button class="btn main" style="width:100%;min-height:68px;flex-direction:row;align-items:center;justify-content:center;gap:10px;margin-bottom:14px" onclick="go(\'nueva\')">'+ico('add')+'Nueva obra</button>'+(S.obras.map(function(o){
@@ -220,7 +220,7 @@ function lista(){
 function det(){
  var o=ob(S.sel);if(!o)return lista();
  var t=tot(o),s=o.presupuesto-t,pc=Math.min(100,t/o.presupuesto*100);
- var a=S.mov.filter(function(x){return x.obra_id===o.id}).slice(0,8).map(function(x){return '<div class="act"><div>'+esc(x.descripcion||(x.tipo==='gasto'?'Gasto: '+x.categoria:'Jornada de trabajo'))+'<div class="sub">'+cuando(x.created_at)+'</div></div><div style="text-align:right"><b>'+(x.tipo==='gasto'?m(x.monto):x.horas+' h')+'</b><br>'+(x.fichada_id?'<span class="sub">Automático</span>':'<button class="x" onclick="delMov(\''+x.id+'\')">Borrar</button>')+'</div></div>'}).join('')||'<div class="sub">Todavía no hay movimientos.</div>';
+ var a=S.mov.filter(function(x){return x.obra_id===o.id}).slice(0,8).map(function(x){return '<div class="act"><div>'+esc(x.descripcion||(x.tipo==='gasto'?'Gasto: '+x.categoria:'Jornada de trabajo'))+'<div class="sub">'+cuando(x.created_at)+(x.tipo==='horas'?' · '+esc(pn(x.user_id)):'')+'</div></div><div style="text-align:right"><b>'+(x.tipo==='gasto'?m(x.monto):x.horas+' h')+'</b><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px">'+(x.tipo==='horas'?'<button class="x" style="border-color:var(--lime);color:var(--lime)" onclick="editH(\''+x.id+'\')">Editar</button>':'')+((x.fichada_id||x.origen_id)?'<span class="sub">Automático</span>':'<button class="x" onclick="delMov(\''+x.id+'\')">Borrar</button>')+'</div></div></div>'}).join('')||'<div class="sub">Todavía no hay movimientos.</div>';
  var cs=['Materiales','Mano de obra','Otros'].map(function(c){return '<div class="act"><span>'+c+'</span><b>'+m(porCat(o,c))+'</b></div>'}).join('');
  var fs=S.fotos.filter(function(f){return f.obra_id===o.id}).slice(0,12);
  var gal=fs.map(function(f){var u=S.urls[f.path];return '<div class="th">'+(u?'<img src="'+esc(u)+'" alt="Foto de avance" loading="lazy">':'')+'<button class="x" onclick="delFoto(\''+f.id+'\')" aria-label="Borrar foto">×</button></div>'}).join('');
@@ -408,7 +408,7 @@ function homeW(){
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")
  +'<label class="btn">'+ico('cam')+'Sacar foto<small>Avance de obra</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="subir(this)"></label>'+q(0,'tasks','Mis tareas',pend.length+' pendientes',"go('tareas')")+'</div><label class="btn wide" style="min-height:56px;margin-top:10px">'+ico('img')+'Elegir foto de la galería<input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label>'
  +'<div class="sec">Tareas pendientes</div>'+(pend.slice(0,3).map(function(t){return tcard(t,0)}).join('')||'<div class="card sub">No tenés tareas pendientes.</div>')
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.9</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.0</div>';
 }
 function tareasW(){
  var ts=S.tareas.slice().sort(function(a,b){return (a.estado==='completada')-(b.estado==='completada')});
@@ -566,13 +566,49 @@ async function saveF(){
  if(!r.error&&(!r.data||!r.data.length))r={error:{message:'no tenés permiso para editar este horario. Corré el SQL de Supabase de esta versión.'}};
  if(await fin(r,'Horario actualizado')){S.view=S.fback==='trab'?'trab':'rep';render()}
 }
-var VW={home:home,obras:lista,det:det,nueva:nueva,editar:editar,npres:npres,add:add,rep:reporte,gastos:gastosV,ia:ia,equipo:equipo,trab:trab,ntrab:ntrab,ntarea:ntarea,tareas:tareasW,avisos:avisos,fedit:fedit};
+function hrate(x,uid){var p=S.perfiles.filter(function(q){return q.id===uid})[0];return(x.valor_hora!=null&&uid===x.user_id)?Number(x.valor_hora):(p&&p.horas_jornal>0?p.jornal/p.horas_jornal:0)}
+function ld(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function editH(id){S.hsel=id;go('hedit')}
+function hedit(){
+ var x=S.mov.filter(function(q){return q.id===S.hsel})[0];if(!x)return lista();
+ var ps=S.perfiles.filter(function(q){return q.rol==='trabajador'||q.rol==='admin'});
+ return '<button class="back" onclick="go(\'det\',\''+esc(x.obra_id)+'\')">‹ '+esc((ob(x.obra_id)||{}).nombre||x.obra_id)+'</button><h1>Corregir jornada</h1><div class="sub" style="margin-top:6px">Cambiá la fecha, las horas, la obra o el trabajador</div>'
+ +'<label for="hu">Trabajador</label><select id="hu">'+ps.map(function(q){return '<option value="'+q.id+'"'+(q.id===x.user_id?' selected':'')+'>'+esc(q.nombre||q.email)+(q.rol==='admin'?' (admin)':'')+'</option>'}).join('')+'</select>'
+ +'<label for="ho">Obra</label>'+osel('ho',x.obra_id,0)
+ +'<label for="hf">Fecha</label><input id="hf" type="date" value="'+ld(x.created_at)+'">'
+ +'<label for="hh">Horas trabajadas</label><div class="money"><span>h</span><input id="hh" type="number" inputmode="decimal" value="'+esc(x.horas)+'"></div>'
+ +'<label for="hx">Tarea (opcional)</label><input id="hx" value="'+esc(x.descripcion||'')+'">'
+ +'<div class="card" style="margin-top:16px"><div class="lab" style="margin-top:0">Mano de obra resultante</div><div class="big2" id="hc" style="font-size:40px">—</div><div class="sub" id="hn"></div></div>'
+ +'<button class="save" id="sv" onclick="saveH()">Guardar jornada</button><div class="note">El costo se suma solo a los gastos de la obra como mano de obra. Si cambiás de trabajador, se usa el valor hora actual del nuevo.</div>';
+}
+function hprev(){
+ var c=$('hc');if(!c||!$('hh'))return;
+ var x=S.mov.filter(function(q){return q.id===S.hsel})[0];if(!x)return;
+ var k=parseFloat($('hh').value),v=hrate(x,$('hu').value);
+ if(!(k>0)){c.textContent='—';$('hn').textContent='Escribí las horas trabajadas.';return}
+ c.textContent=v>0?m(k*v):'$ 0';$('hn').textContent=v>0?k+' h × $\u00a0'+v.toFixed(2)+' por hora':'Este trabajador no tiene jornal cargado: no se suma costo.';
+}
+document.addEventListener('input',function(e){if(e.target&&(e.target.id==='hh'||e.target.id==='hu'))hprev()});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='hu')hprev()});
+async function saveH(){
+ var x=S.mov.filter(function(q){return q.id===S.hsel})[0];if(!x)return;
+ var k=parseFloat($('hh').value),dv=$('hf').value;
+ if(!(k>0)||!dv){$('hn').textContent=!dv?'Falta la fecha.':'Escribí las horas trabajadas.';$('hn').style.color='var(--warn)';return}
+ var u=$('hu').value,pf=S.perfiles.filter(function(q){return q.id===u})[0],o=new Date(x.created_at),f=dv.split('-'),ca=x.created_at;
+ if(dv!==ld(x.created_at))ca=new Date(+f[0],+f[1]-1,+f[2],o.getHours(),o.getMinutes()).toISOString();
+ $('sv').disabled=true;
+ var r=await SB.from('movimientos').update({user_id:u,email:pf?pf.email:null,obra_id:$('ho').value,horas:k,descripcion:$('hx').value.trim()||null,created_at:ca}).eq('id',x.id).select();
+ if(!r.error&&(!r.data||!r.data.length))r={error:{message:'no tenés permiso para editar esta jornada. Corré el SQL de Supabase de esta versión.'}};
+ var ob2=$('ho').value;
+ if(await fin(r,'Jornada actualizada')){S.sel=ob2;S.view='det';render()}
+}
+var VW={home:home,obras:lista,det:det,nueva:nueva,editar:editar,npres:npres,add:add,rep:reporte,gastos:gastosV,ia:ia,equipo:equipo,trab:trab,ntrab:ntrab,ntarea:ntarea,tareas:tareasW,avisos:avisos,fedit:fedit,hedit:hedit};
 function render(){
  var h;
  if(!S.user)h=login();
  else if(!S.perfil||S.perfil.rol==='pendiente')h=pendiente();
  else{if(!adm()&&['home','tareas','add','avisos'].indexOf(S.view)<0)S.view='home';h=VW[S.view]()}
- $('v').innerHTML=h+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');nav();hdr();if(S.view==='fedit')fprev();
+ $('v').innerHTML=h+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');nav();hdr();if(S.view==='fedit')fprev();if(S.view==='hedit')hprev();
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.user)cargar()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
