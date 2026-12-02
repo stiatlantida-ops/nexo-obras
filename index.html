@@ -138,7 +138,7 @@ function horasMes(){var d=new Date();return S.mov.filter(function(x){var f=new D
 function cuando(t){var f=new Date(t),h=new Date();if(f.toDateString()===h.toDateString())return 'Hoy';var a=new Date(h-864e5);return f.toDateString()===a.toDateString()?'Ayer':f.toLocaleDateString('es-UY')}
 var I={home:'<path d="M3 11l9-8 9 8v10H3z"/>',obras:'<path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/>',add:'<path d="M12 4v16M4 12h16"/>',rep:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',ia:'<path d="M4 5h16v11H9l-5 4z"/>',money:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',helmet:'<path d="M4 15a8 8 0 0116 0z"/><path d="M2 19h20M12 7v3"/>',tag:'<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1"/>',out:'<path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/>'};
 function ico(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>'}
-I.bell='<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>';I.users='<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 010 7M18 14c2.5.7 4 2.5 4 6"/>';I.edit='<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>';I.tasks='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>';I.cam='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+I.img='<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>';I.bell='<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>';I.users='<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 010 7M18 14c2.5.7 4 2.5 4 6"/>';I.edit='<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>';I.tasks='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>';I.cam='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
 function adm(){return !!(S.perfil&&S.perfil.rol==='admin')}
 function sc(e){return e==='Pausada'?' pause':(e&&e.indexOf('Espera')===0?' wait':'')}
 function pn(id){var p=S.perfiles.filter(function(x){return x.id===id})[0];return p?(p.nombre||p.email):'—'}
@@ -146,9 +146,9 @@ function mi(x){return x.tipo==='horas'?'clock':({Materiales:'box','Mano de obra'
 function dur(t){var k=Math.floor((Date.now()-new Date(t))/6e4);return k<60?k+' min':Math.floor(k/60)+' h '+(k%60)+' min'}
 function nav(){
  if(!S.user||!S.perfil||S.perfil.rol==='pendiente'){$('nav').innerHTML='';return}
- var t=adm()?[['home','Inicio'],['obras','Obras'],['add','Registrar'],['equipo','Equipo'],['rep','Reportes']]:[['home','Inicio'],['tareas','Tareas'],['add','Registrar'],['avisos','Avisos']];
- var grp={obras:['det','nueva','editar','npres'],equipo:['trab','ntrab','ntarea']};
- $('nav').innerHTML=t.map(function(x){var on=S.view===x[0]||(grp[x[0]]||[]).indexOf(S.view)>-1;return '<button class="'+(on?'on ':'')+(x[0]==='add'?'fab':'')+'" onclick="go(\''+x[0]+'\')">'+ico(x[0]==='tareas'?'tasks':(x[0]==='avisos'?'bell':(x[0]==='equipo'?'users':x[0])))+x[1]+'</button>'}).join('');
+ var t=adm()?[['home','Inicio'],['obras','Obras'],['add','Registrar'],['equipo','Equipo'],['gastos','Gastos']]:[['home','Inicio'],['tareas','Tareas'],['add','Registrar'],['avisos','Avisos']];
+ var grp={obras:['det','nueva','editar','npres'],equipo:['trab','ntrab','ntarea'],gastos:['rep']};
+ $('nav').innerHTML=t.map(function(x){var on=S.view===x[0]||(grp[x[0]]||[]).indexOf(S.view)>-1;return '<button class="'+(on?'on ':'')+(x[0]==='add'?'fab':'')+'" onclick="go(\''+x[0]+'\')">'+ico(x[0]==='tareas'?'tasks':(x[0]==='avisos'?'bell':(x[0]==='equipo'?'users':(x[0]==='gastos'?'money':x[0]))))+x[1]+'</button>'}).join('');
 }
 function hdr(){
  var ok=S.user&&S.perfil&&S.perfil.rol!=='pendiente',nn=S.notifs.filter(function(n){return !n.leida}).length;
@@ -202,11 +202,11 @@ function home(){
  var g=S.obras.reduce(function(a,o){return a+tot(o)},0),nm=(S.user&&S.user.email||'').split('@')[0],na=S.obras.filter(function(o){return o.estado==='En ejecución'}).length;
  var rec=S.mov.slice(0,4).map(function(x){var o=ob(x.obra_id);return '<div class="act"><div class="ic sm">'+ico(mi(x))+'</div><div style="flex:1;min-width:0"><div>'+esc(x.descripcion||(x.tipo==='gasto'?x.categoria:'Jornada'))+'</div><div class="sub">'+esc(o?o.nombre:x.obra_id)+' · '+cuando(x.created_at)+'</div></div><b>'+(x.tipo==='gasto'?m(x.monto):x.horas+' h')+'</b></div>'}).join('')||'<div class="sub">Todavía no hay movimientos.</div>';
  var q=function(c,n,t,s,on){return '<button class="btn'+(c?' main':'')+'" onclick="'+on+'">'+ico(n)+t+'<small>'+s+'</small></button>'};
- return '<div class="hero"><div class="sub">Hola, '+esc(nm)+'</div><div class="lab" style="margin-top:6px">Gastado en total</div><div class="big2">'+m(g)+'</div><div class="sub">'+na+(na===1?' obra activa':' obras activas')+' · '+horasMes()+' h este mes</div></div>'
+ return '<div class="hero"><div class="sub">Hola, '+esc(nm)+'</div><div class="lab" style="margin-top:6px">Obras activas</div><div class="big2">'+na+'</div><div class="sub">'+horasMes()+' h trabajadas este mes</div></div>'
  +fichaje()+atencion()
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")+q(0,'obras','Mis obras',S.obras.length+' proyectos',"go('obras')")+q(0,'ia','Preguntar a NEXO','Asistente',"go('ia')")+'</div>'
  +'<div class="sec">Actividad reciente</div><div class="card">'+rec+'</div>'
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.6 · equipo, tareas y avisos</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.7 · gastos y cámara</div>';
 }
 function lista(){
  return '<h1>Obras</h1><div class="sub" style="margin:6px 0 16px">Tocá una obra para ver el detalle</div><button class="btn main" style="width:100%;min-height:68px;flex-direction:row;align-items:center;justify-content:center;gap:10px;margin-bottom:14px" onclick="go(\'nueva\')">'+ico('add')+'Nueva obra</button>'+(S.obras.map(function(o){
@@ -230,7 +230,7 @@ function det(){
  +'<button class="btn wide" style="width:100%;margin-bottom:6px" onclick="go(\'editar\')">'+ico('edit')+'Editar obra, presupuesto y estado</button>'
  +'<div class="sec">Gastos por categoría</div><div class="card">'+stk+cs+'</div>'
  +'<button class="btn main" style="width:100%" onclick="go(\'add\')">Registrar en esta obra</button>'
- +secPres(o)+secEq(o)+'<div class="sec">Fotos de avance</div><label class="btn main" style="width:100%;min-height:72px">Agregar foto<small>Cámara o galería</small><input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label>'
+ +secPres(o)+secEq(o)+'<div class="sec">Fotos de avance</div><div class="quick"><label class="btn main">'+ico('cam')+'Sacar foto<small>Abre la cámara</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="subir(this)"></label><label class="btn">'+ico('img')+'Galería<small>Elegir una foto</small><input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label></div>'
  +(gal?'<div class="gal">'+gal+'</div>':'<div class="sub" style="margin-top:10px">Todavía no hay fotos.</div>')
  +'<div class="sec">Actividad</div><div class="card">'+a+'</div>'
  +'<button class="x" style="width:100%;margin-top:18px" onclick="delObra()">Eliminar esta obra</button>';
@@ -401,9 +401,9 @@ function homeW(){
  return '<div class="hero"><div class="sub">Hola, '+esc(S.perfil.nombre||'')+'</div><div class="lab" style="margin-top:6px">Tu obra</div><div class="big2" style="font-size:40px">'+esc(o.nombre)+'</div><div class="sub">'+esc(o.lugar)+'</div></div>'
  +fichaje()
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")
- +'<label class="btn">'+ico('cam')+'Subir foto<small>Avance de obra</small><input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label>'+q(0,'tasks','Mis tareas',pend.length+' pendientes',"go('tareas')")+'</div>'
+ +'<label class="btn">'+ico('cam')+'Sacar foto<small>Avance de obra</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="subir(this)"></label>'+q(0,'tasks','Mis tareas',pend.length+' pendientes',"go('tareas')")+'</div><label class="btn wide" style="min-height:56px;margin-top:10px">'+ico('img')+'Elegir foto de la galería<input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label>'
  +'<div class="sec">Tareas pendientes</div>'+(pend.slice(0,3).map(function(t){return tcard(t,0)}).join('')||'<div class="card sub">No tenés tareas pendientes.</div>')
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.6</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.7</div>';
 }
 function tareasW(){
  var ts=S.tareas.slice().sort(function(a,b){return (a.estado==='completada')-(b.estado==='completada')});
@@ -494,7 +494,19 @@ async function aprobar(id){
  await fin(r,'Presupuesto aprobado');
 }
 async function delPres(id){if(!confirm('¿Borrar este presupuesto?'))return;var r=await SB.from('presupuestos').delete().eq('id',id);await fin(r,'Presupuesto borrado')}
-var VW={home:home,obras:lista,det:det,nueva:nueva,editar:editar,npres:npres,add:add,rep:reporte,ia:ia,equipo:equipo,trab:trab,ntrab:ntrab,ntarea:ntarea,tareas:tareasW,avisos:avisos};
+function gastosV(){
+ var gs=S.mov.filter(function(x){return x.tipo==='gasto'}),sm=function(a){return a.reduce(function(s,x){return s+Number(x.monto||0)},0)},n=new Date();
+ var tg=sm(gs),mes=sm(gs.filter(function(x){var f=new Date(x.created_at);return f.getMonth()===n.getMonth()&&f.getFullYear()===n.getFullYear()}));
+ var cc=['Materiales','Mano de obra','Otros'],cm=cc.map(function(c){return sm(gs.filter(function(x){return x.categoria===c}))});
+ var stk='<div class="stk">'+cm.map(function(v,k){return '<i class="c'+k+'" style="width:'+(tg?v/tg*100:0)+'%"></i>'}).join('')+'</div>';
+ var cs=cc.map(function(c,k){return '<div class="act"><span><i class="sw c'+k+'"></i>'+c+'</span><b>'+m(cm[k])+'</b></div>'}).join('');
+ var po=S.obras.map(function(o){var t=tot(o),pc=o.presupuesto>0?Math.min(100,t/o.presupuesto*100):0;return '<button class="card obra'+sc(o.estado)+'" onclick="go(\'det\',\''+esc(o.id)+'\')"><div class="row"><b class="ttl">'+esc(o.nombre)+'</b><b class="pct">'+m(t)+'</b></div><div class="bar"><i class="'+(pc>=90?'over':'')+'" style="width:'+pc+'%"></i></div><div class="sub">'+Math.round(pc)+'% de '+m(o.presupuesto)+'</div></button>'}).join('')||'<div class="sub">Todavía no hay obras.</div>';
+ var rec=gs.slice(0,6).map(function(x){var o=ob(x.obra_id);return '<div class="act"><div class="ic sm">'+ico(mi(x))+'</div><div style="flex:1;min-width:0"><div>'+esc(x.descripcion||x.categoria)+'</div><div class="sub">'+esc(o?o.nombre:x.obra_id)+' · '+cuando(x.created_at)+'</div></div><b>'+m(x.monto)+'</b></div>'}).join('')||'<div class="sub">Todavía no hay gastos.</div>';
+ return '<h1>Gastos</h1><div class="hero" style="margin-top:14px"><div class="lab" style="margin-top:0">Gastado en total</div><div class="big2">'+m(tg)+'</div><div class="sub">Este mes: '+m(mes)+'</div></div>'
+ +'<div class="sec">Por categoría</div><div class="card">'+stk+cs+'</div><div class="sec">Por obra</div>'+po+'<div class="sec">Últimos gastos</div><div class="card">'+rec+'</div>'
+ +'<button class="btn main wide" style="width:100%;margin-top:6px" onclick="go(\'rep\')">'+ico('rep')+'Ver reportes y exportar</button>';
+}
+var VW={home:home,obras:lista,det:det,nueva:nueva,editar:editar,npres:npres,add:add,rep:reporte,gastos:gastosV,ia:ia,equipo:equipo,trab:trab,ntrab:ntrab,ntarea:ntarea,tareas:tareasW,avisos:avisos};
 function render(){
  var h;
  if(!S.user)h=login();
