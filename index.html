@@ -207,10 +207,14 @@ function home(){
  var rec=S.mov.slice(0,4).map(function(x){var o=ob(x.obra_id);return '<div class="act"><div class="ic sm">'+ico(mi(x))+'</div><div style="flex:1;min-width:0"><div>'+esc(x.descripcion||(x.tipo==='gasto'?x.categoria:'Jornada'))+'</div><div class="sub">'+esc(o?o.nombre:x.obra_id)+' · '+cuando(x.created_at)+'</div></div><b>'+(x.tipo==='gasto'?m(x.monto):x.horas+' h')+'</b></div>'}).join('')||'<div class="sub">Todavía no hay movimientos.</div>';
  var q=function(c,n,t,s,on){return '<button class="btn'+(c?' main':'')+'" onclick="'+on+'">'+ico(n)+t+'<small>'+s+'</small></button>'};
  return '<div class="hero"><div class="sub">Hola, '+esc(nm)+'</div><div class="lab" style="margin-top:6px">Obras activas</div><div class="big2">'+na+'</div><div class="sub">'+horasMes()+' h trabajadas este mes</div></div>'
- +fichaje()+atencion()
+ +fichaje()+atencion()+misTareas()
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")+q(0,'obras','Mis obras',S.obras.length+' proyectos',"go('obras')")+q(0,'ia','Preguntar a NEXO','Asistente',"go('ia')")+'</div>'
  +'<div class="sec">Actividad reciente</div><div class="card">'+rec+'</div>'
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.0 · jornadas editables</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.1 · tareas para administradores</div>';
+}
+function misTareas(){
+ var a=S.tareas.filter(function(t){return t.asignado_a===S.user.id&&t.estado!=='completada'});
+ return a.length?'<div class="sec">Mis tareas</div>'+a.map(function(t){return tcard(t,0)}).join(''):'';
 }
 function lista(){
  return '<h1>Obras</h1><div class="sub" style="margin:6px 0 16px">Tocá una obra para ver el detalle</div><button class="btn main" style="width:100%;min-height:68px;flex-direction:row;align-items:center;justify-content:center;gap:10px;margin-bottom:14px" onclick="go(\'nueva\')">'+ico('add')+'Nueva obra</button>'+(S.obras.map(function(o){
@@ -281,7 +285,8 @@ async function save(){
  if(r.error){S.toast='No se guardó: '+(r.error.message||'error');render();clear();return}
  S.sel=oid;S.toast=g?'Gasto guardado: '+m(v):'Jornada guardada: '+v+' h';S.view='det';await cargar();clear();
 }
-function clear(){setTimeout(function(){S.toast='';var t=document.querySelector('.toast');if(t)t.remove()},2200)}
+function clear(ms){setTimeout(function(){S.toast='';var t=document.querySelector('.toast');if(t)t.remove()},ms||2200)}
+function tst(t,ms){S.toast=t;var d=document.querySelector('.toast');if(!d){d=document.createElement('div');d.className='toast';$('v').appendChild(d)}d.textContent=t;clear(ms)}
 var chat=[];
 function ask(q){
  var r,all=S.obras.reduce(function(a,x){return a+tot(x)},0),o=S.obras.filter(function(x){return q.toLowerCase().indexOf(x.nombre.toLowerCase())>-1})[0];
@@ -391,7 +396,7 @@ function tcard(t,ad){
  +(t.detalle?'<div class="sub" style="margin-top:6px">'+esc(t.detalle)+'</div>':'')
  +'<div class="sub" style="margin-top:6px">'+(ad?esc(pn(t.asignado_a))+' · ':'')+esc(o?o.nombre:t.obra_id)+'</div>'
  +(t.observacion?'<div class="obs">'+esc(t.observacion)+'</div>':'')
- +'<div class="row" style="margin-top:12px;gap:8px">'+(ad?'<button class="x" onclick="delTarea(\''+t.id+'\')">Borrar</button>':(t.estado!=='completada'?'<button class="btn main wide" style="min-height:56px;flex:1" onclick="tEstado(\''+t.id+'\',\'completada\')">Completada</button>':'')+'<button class="btn wide" style="min-height:56px;flex:1" onclick="tEstado(\''+t.id+'\',\'observada\')">Con observaciones</button>')+'</div></div>';
+ +'<div class="row" style="margin-top:12px;gap:8px">'+(ad?'<button class="x" onclick="delTarea(\''+t.id+'\')">Borrar</button>':'')+((!ad||t.asignado_a===S.user.id)?(t.estado!=='completada'?'<button class="btn main wide" style="min-height:56px;flex:1" onclick="tEstado(\''+t.id+'\',\'completada\')">Completada</button>':'')+'<button class="btn wide" style="min-height:56px;flex:1" onclick="tEstado(\''+t.id+'\',\'observada\')">Con observaciones</button>':'')+'</div></div>';
 }
 async function tEstado(id,e){
  var t=S.tareas.filter(function(x){return x.id===id})[0],obs=t.observacion||null;
@@ -408,7 +413,7 @@ function homeW(){
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")
  +'<label class="btn">'+ico('cam')+'Sacar foto<small>Avance de obra</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="subir(this)"></label>'+q(0,'tasks','Mis tareas',pend.length+' pendientes',"go('tareas')")+'</div><label class="btn wide" style="min-height:56px;margin-top:10px">'+ico('img')+'Elegir foto de la galería<input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label>'
  +'<div class="sec">Tareas pendientes</div>'+(pend.slice(0,3).map(function(t){return tcard(t,0)}).join('')||'<div class="card sub">No tenés tareas pendientes.</div>')
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.0</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.1</div>';
 }
 function tareasW(){
  var ts=S.tareas.slice().sort(function(a,b){return (a.estado==='completada')-(b.estado==='completada')});
@@ -423,7 +428,7 @@ function equipo(){
  return '<h1>Equipo</h1><div class="sub" style="margin:6px 0 16px">Trabajadores, obras y tareas</div><button class="btn main wide" style="width:100%;margin-bottom:6px" onclick="go(\'ntrab\')">'+ico('add')+'Agregar trabajador</button>'
  +(ob_.length?'<div class="sec">Con observaciones</div>'+ob_.map(function(t){return tcard(t,1)}).join(''):'')
  +'<div class="sec">Trabajadores</div>'+(ws.map(function(p){var o=ob(p.obra_id),n=S.tareas.filter(function(t){return t.asignado_a===p.id&&t.estado!=='completada'}).length;return '<button class="card obra" onclick="S.tsel=\''+p.id+'\';go(\'trab\')"><div class="row"><div><h3>'+esc(p.nombre||p.email)+'</h3><div class="sub">'+esc(o?o.nombre:'Sin obra asignada')+' · jornal '+m(p.jornal||0)+'</div></div><span class="tag'+(n?' wait':'')+'">'+n+' pendientes</span></div></button>'}).join('')||'<div class="sub">Todavía no agregaste trabajadores.</div>')
- +'<div class="sec">Administradores</div>'+ads.map(function(p){return '<button class="card obra" onclick="S.tsel=\''+p.id+'\';go(\'trab\')"><div class="row"><div><h3>'+esc(p.nombre||p.email)+'</h3><div class="sub">'+esc(p.email)+(p.id===S.user.id?' · vos':'')+'</div></div><span class="tag">Admin</span></div></button>'}).join('')
+ +'<div class="sec">Administradores</div>'+ads.map(function(p){return '<button class="card obra" onclick="S.tsel=\''+p.id+'\';go(\'trab\')"><div class="row"><div><h3>'+esc(p.nombre||p.email)+'</h3><div class="sub">'+esc(p.email)+(p.id===S.user.id?' · vos':'')+(function(){var n=S.tareas.filter(function(t){return t.asignado_a===p.id&&t.estado!=='completada'}).length;return n?' · '+n+(n===1?' tarea pendiente':' tareas pendientes'):''})()+'</div></div><span class="tag">Admin</span></div></button>'}).join('')
  +(pe.length?'<div class="sec">Cuentas pendientes</div><div class="card">'+pe.map(function(p){return '<div class="act"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc(p.email)+'</span><button class="x" style="border-color:var(--lime);color:var(--lime)" onclick="activar(\''+p.id+'\')">Activar</button></div>'}).join('')+'</div>':'');
 }
 async function activar(id){var r=await SB.from('perfiles').update({rol:'trabajador'}).eq('id',id);await fin(r,'Cuenta activada')}
@@ -435,13 +440,16 @@ function ntrab(){
 }
 async function saveTrab(){
  var n=$('tn').value.trim(),e=$('te').value.trim().toLowerCase(),p=$('tp').value,o=$('to').value||null,j=parseFloat($('tj').value)||0,hh=parseFloat($('tv').value)||8;
- if(!n||!e||p.length<6||!(hh>0)){S.toast='Completá nombre, correo y una contraseña de 6 o más caracteres';render();clear();return}
+ if(!n||!e||p.length<6||!(hh>0)){tst('Completá nombre, correo y una contraseña de 6 o más caracteres',4000);return}
  $('sv').disabled=true;
- var T=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'nexo-tmp'}});
- var r=await T.auth.signUp({email:e,password:p});
- if(r.error||!r.data.user||!(r.data.user.identities||[1]).length){S.toast=r.error?'No se pudo crear: '+r.error.message:'Ese correo ya está registrado';render();clear();return}
- var u=await SB.from('perfiles').upsert({id:r.data.user.id,email:e,nombre:n,rol:'trabajador',obra_id:o,jornal:j,horas_jornal:hh});
- if(await fin(u,'Trabajador creado')){S.view='equipo';render()}
+ var r,msg='';
+ try{r=await SB.functions.invoke('crear-usuario',{body:{nombre:n,email:e,password:p,obra_id:o,jornal:j,horas_jornal:hh}})}catch(x){r={error:x}}
+ if(!r.error&&r.data&&r.data.error)r={error:{message:r.data.error}};
+ if(r.error){
+  msg=r.error.message||'error';
+  try{if(r.error.context){if(r.error.context.status===404)msg='la función «crear-usuario» todavía no está publicada en Supabase';else{var jj=await r.error.context.json();if(jj&&jj.error)msg=jj.error}}}catch(z){}
+  $('sv').disabled=false;tst('No se pudo crear: '+msg,7000);return}
+ S.toast='Trabajador creado';await cargar();clear();S.view='equipo';render();
 }
 function trab(){
  var p=S.perfiles.filter(function(x){return x.id===S.tsel})[0];if(!p)return equipo();
@@ -454,7 +462,7 @@ function trab(){
  +'<div class="sub" style="margin-top:10px">Valor hora: <b id="wv" style="color:var(--lime)">'+m(vh)+'</b> · se suma como mano de obra al marcar la salida</div>'
  +'<button class="btn main wide" style="width:100%;margin-top:14px" onclick="guardarTrab()">Guardar cambios</button></div>'
  +'<div class="sec">Horarios marcados</div><div class="card">'+(S.fich.filter(function(f){return f.user_id===p.id}).slice(0,8).map(function(f){return fcard(f,'trab',0)}).join('')||'<div class="sub">Todavía no marcó horarios.</div>')+'</div>'
- +(p.rol==='trabajador'?'<div class="sec">Tareas</div><button class="btn main wide" style="width:100%;margin-bottom:12px" onclick="go(\'ntarea\')">'+ico('add')+'Nueva tarea</button>'+(ts.map(function(t){return tcard(t,1)}).join('')||'<div class="sub">Sin tareas.</div>'):'')
+ +(p.rol==='trabajador'||p.rol==='admin'?'<div class="sec">Tareas</div><button class="btn main wide" style="width:100%;margin-bottom:12px" onclick="go(\'ntarea\')">'+ico('add')+'Nueva tarea</button>'+(ts.map(function(t){return tcard(t,1)}).join('')||'<div class="sub">Sin tareas.</div>'):'')
  +(yo?'':'<button class="x" style="width:100%;margin-top:18px" onclick="quitar()">Quitar acceso a este usuario</button>');
 }
 function vh(){var w=$('wv');if(!w)return;var j=parseFloat($('wj').value)||0,k=parseFloat($('wh').value)||0;w.textContent=k>0?m(j/k):'—'}
@@ -469,14 +477,16 @@ async function guardarTrab(){
 async function quitar(){if(!confirm('¿Quitar el acceso de '+pn(S.tsel)+'? Ya no podrá ver ninguna obra.'))return;var r=await SB.from('perfiles').update({rol:'pendiente',obra_id:null}).eq('id',S.tsel);if(await fin(r,'Acceso quitado')){S.view='equipo';render()}}
 function ntarea(){
  var p=S.perfiles.filter(function(x){return x.id===S.tsel})[0];if(!p)return equipo();var o=ob(p.obra_id);
- return '<button class="back" onclick="go(\'trab\')">‹ '+esc(p.nombre||p.email)+'</button><h1>Nueva tarea</h1><div class="sub" style="margin-top:6px">Para '+esc(p.nombre||p.email)+' · '+esc(o?o.nombre:'sin obra')+'</div>'
+ return '<button class="back" onclick="go(\'trab\')">‹ '+esc(p.nombre||p.email)+'</button><h1>Nueva tarea</h1><div class="sub" style="margin-top:6px">Para '+esc(p.nombre||p.email)+' · '+(p.rol==='admin'?'administrador':esc(o?o.nombre:'sin obra'))+'</div>'
+ +(p.rol==='admin'?'<label for="tob">Obra de la tarea</label>'+osel('tob',p.obra_id||S.sel,0):'')
  +fld('tt','Tarea','Ej: Colocar cerámicos del baño','')+'<label for="td">Detalle (opcional)</label><textarea class="ta" id="td"></textarea><button class="save" id="sv" onclick="saveTarea()">Asignar tarea</button>';
 }
 async function saveTarea(){
  var p=S.perfiles.filter(function(x){return x.id===S.tsel})[0],t=$('tt').value.trim();
- if(!p.obra_id){S.toast='Primero asignale una obra al trabajador';render();clear();return}
+ var oid=p.rol==='admin'?($('tob')&&$('tob').value):p.obra_id;
+ if(!oid){tst(p.rol==='admin'?'Primero creá una obra':'Primero asignale una obra al trabajador',4000);return}
  if(!t){$('tt').style.borderColor='var(--warn)';$('tt').focus();return}
- $('sv').disabled=true;var r=await SB.from('tareas').insert({obra_id:p.obra_id,asignado_a:p.id,titulo:t,detalle:$('td').value.trim()||null});
+ $('sv').disabled=true;var r=await SB.from('tareas').insert({obra_id:oid,asignado_a:p.id,titulo:t,detalle:$('td').value.trim()||null});
  if(await fin(r,'Tarea asignada')){S.view='trab';render()}
 }
 function editar(){
