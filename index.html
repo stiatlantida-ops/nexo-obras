@@ -206,7 +206,7 @@ function home(){
  +fichaje()+atencion()
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")+q(0,'obras','Mis obras',S.obras.length+' proyectos',"go('obras')")+q(0,'ia','Preguntar a NEXO','Asistente',"go('ia')")+'</div>'
  +'<div class="sec">Actividad reciente</div><div class="card">'+rec+'</div>'
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.7 · gastos y cámara</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.8 · jornales y avisos</div>';
 }
 function lista(){
  return '<h1>Obras</h1><div class="sub" style="margin:6px 0 16px">Tocá una obra para ver el detalle</div><button class="btn main" style="width:100%;min-height:68px;flex-direction:row;align-items:center;justify-content:center;gap:10px;margin-bottom:14px" onclick="go(\'nueva\')">'+ico('add')+'Nueva obra</button>'+(S.obras.map(function(o){
@@ -403,7 +403,7 @@ function homeW(){
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")
  +'<label class="btn">'+ico('cam')+'Sacar foto<small>Avance de obra</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="subir(this)"></label>'+q(0,'tasks','Mis tareas',pend.length+' pendientes',"go('tareas')")+'</div><label class="btn wide" style="min-height:56px;margin-top:10px">'+ico('img')+'Elegir foto de la galería<input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label>'
  +'<div class="sec">Tareas pendientes</div>'+(pend.slice(0,3).map(function(t){return tcard(t,0)}).join('')||'<div class="card sub">No tenés tareas pendientes.</div>')
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.7</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 0.8</div>';
 }
 function tareasW(){
  var ts=S.tareas.slice().sort(function(a,b){return (a.estado==='completada')-(b.estado==='completada')});
@@ -414,36 +414,52 @@ function avisos(){
  return '<h1>Avisos</h1>'+(perm?'<button class="btn wide" style="width:100%;margin-top:14px" onclick="Notification.requestPermission().then(render)">'+ico('bell')+'Activar avisos en este teléfono</button>':'')+'<div style="margin-top:14px">'+(S.notifs.map(function(n){return '<div class="card'+(S.nuevos.indexOf(n.id)>-1?' nw':'')+'"><b class="ttl">'+esc(n.titulo)+'</b><div style="margin-top:4px">'+esc(n.mensaje)+'</div><div class="sub" style="margin-top:6px">'+cuando(n.created_at)+' · '+hm(n.created_at)+'</div></div>'}).join('')||'<div class="sub">No tenés avisos.</div>')+'</div><div class="note">Los avisos llegan al instante con la app abierta. Con la app cerrada los vas a ver al volver a abrirla.</div>';
 }
 function equipo(){
- var ws=S.perfiles.filter(function(p){return p.rol==='trabajador'}),pe=S.perfiles.filter(function(p){return p.rol==='pendiente'}),ob_=S.tareas.filter(function(t){return t.estado==='observada'});
+ var ws=S.perfiles.filter(function(p){return p.rol==='trabajador'}),ads=S.perfiles.filter(function(p){return p.rol==='admin'}),pe=S.perfiles.filter(function(p){return p.rol==='pendiente'}),ob_=S.tareas.filter(function(t){return t.estado==='observada'});
  return '<h1>Equipo</h1><div class="sub" style="margin:6px 0 16px">Trabajadores, obras y tareas</div><button class="btn main wide" style="width:100%;margin-bottom:6px" onclick="go(\'ntrab\')">'+ico('add')+'Agregar trabajador</button>'
  +(ob_.length?'<div class="sec">Con observaciones</div>'+ob_.map(function(t){return tcard(t,1)}).join(''):'')
- +'<div class="sec">Trabajadores</div>'+(ws.map(function(p){var o=ob(p.obra_id),n=S.tareas.filter(function(t){return t.asignado_a===p.id&&t.estado!=='completada'}).length;return '<button class="card obra" onclick="S.tsel=\''+p.id+'\';go(\'trab\')"><div class="row"><div><h3>'+esc(p.nombre||p.email)+'</h3><div class="sub">'+esc(o?o.nombre:'Sin obra asignada')+'</div></div><span class="tag'+(n?' wait':'')+'">'+n+' pendientes</span></div></button>'}).join('')||'<div class="sub">Todavía no agregaste trabajadores.</div>')
+ +'<div class="sec">Trabajadores</div>'+(ws.map(function(p){var o=ob(p.obra_id),n=S.tareas.filter(function(t){return t.asignado_a===p.id&&t.estado!=='completada'}).length;return '<button class="card obra" onclick="S.tsel=\''+p.id+'\';go(\'trab\')"><div class="row"><div><h3>'+esc(p.nombre||p.email)+'</h3><div class="sub">'+esc(o?o.nombre:'Sin obra asignada')+' · jornal '+m(p.jornal||0)+'</div></div><span class="tag'+(n?' wait':'')+'">'+n+' pendientes</span></div></button>'}).join('')||'<div class="sub">Todavía no agregaste trabajadores.</div>')
+ +'<div class="sec">Administradores</div>'+ads.map(function(p){return '<button class="card obra" onclick="S.tsel=\''+p.id+'\';go(\'trab\')"><div class="row"><div><h3>'+esc(p.nombre||p.email)+'</h3><div class="sub">'+esc(p.email)+(p.id===S.user.id?' · vos':'')+'</div></div><span class="tag">Admin</span></div></button>'}).join('')
  +(pe.length?'<div class="sec">Cuentas pendientes</div><div class="card">'+pe.map(function(p){return '<div class="act"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc(p.email)+'</span><button class="x" style="border-color:var(--lime);color:var(--lime)" onclick="activar(\''+p.id+'\')">Activar</button></div>'}).join('')+'</div>':'');
 }
 async function activar(id){var r=await SB.from('perfiles').update({rol:'trabajador'}).eq('id',id);await fin(r,'Cuenta activada')}
 function ntrab(){
  return '<button class="back" onclick="go(\'equipo\')">‹ Equipo</button><h1>Nuevo trabajador</h1><div class="sub" style="margin-top:6px">Se crea su cuenta con la contraseña que elijas.</div>'
  +fld('tn','Nombre','Ej: Carlos Díaz','')+fld('te','Correo','trabajador@correo.com','','email')+fld('tp','Contraseña (6 o más caracteres)','','')+'<label for="to">Obra asignada</label>'+osel('to',S.sel,1)
- +'<button class="save" id="sv" onclick="saveTrab()">Crear trabajador</button><div class="note">Si el trabajador no puede ingresar, en Supabase desactivá «Confirm email» (Authentication > Sign In / Providers > Email).</div>';
+ +fld('tj','Jornal ($ por jornada)','0','','number')+fld('tv','Horas por jornada','8','8','number')
+ +'<button class="save" id="sv" onclick="saveTrab()">Crear trabajador</button><div class="note">El valor hora es el jornal dividido las horas por jornada. Al marcar la salida se suma como mano de obra a la obra. Si el trabajador no puede ingresar, en Supabase desactivá «Confirm email» (Authentication > Sign In / Providers > Email).</div>';
 }
 async function saveTrab(){
- var n=$('tn').value.trim(),e=$('te').value.trim().toLowerCase(),p=$('tp').value,o=$('to').value||null;
- if(!n||!e||p.length<6){S.toast='Completá nombre, correo y una contraseña de 6 o más caracteres';render();clear();return}
+ var n=$('tn').value.trim(),e=$('te').value.trim().toLowerCase(),p=$('tp').value,o=$('to').value||null,j=parseFloat($('tj').value)||0,hh=parseFloat($('tv').value)||8;
+ if(!n||!e||p.length<6||!(hh>0)){S.toast='Completá nombre, correo y una contraseña de 6 o más caracteres';render();clear();return}
  $('sv').disabled=true;
  var T=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'nexo-tmp'}});
  var r=await T.auth.signUp({email:e,password:p});
  if(r.error||!r.data.user||!(r.data.user.identities||[1]).length){S.toast=r.error?'No se pudo crear: '+r.error.message:'Ese correo ya está registrado';render();clear();return}
- var u=await SB.from('perfiles').upsert({id:r.data.user.id,email:e,nombre:n,rol:'trabajador',obra_id:o});
+ var u=await SB.from('perfiles').upsert({id:r.data.user.id,email:e,nombre:n,rol:'trabajador',obra_id:o,jornal:j,horas_jornal:hh});
  if(await fin(u,'Trabajador creado')){S.view='equipo';render()}
 }
 function trab(){
  var p=S.perfiles.filter(function(x){return x.id===S.tsel})[0];if(!p)return equipo();
- var ts=S.tareas.filter(function(t){return t.asignado_a===p.id});
- return '<button class="back" onclick="go(\'equipo\')">‹ Equipo</button><div class="card"><h1>'+esc(p.nombre||p.email)+'</h1><div class="sub" style="margin-top:6px">'+esc(p.email)+'</div><label for="ao">Obra asignada</label>'+osel('ao',p.obra_id,1)+'<button class="btn main wide" style="width:100%;margin-top:12px" onclick="asignar()">Guardar asignación</button></div>'
- +'<div class="sec">Tareas</div><button class="btn main wide" style="width:100%;margin-bottom:12px" onclick="go(\'ntarea\')">'+ico('add')+'Nueva tarea</button>'+(ts.map(function(t){return tcard(t,1)}).join('')||'<div class="sub">Sin tareas.</div>')
- +'<button class="x" style="width:100%;margin-top:18px" onclick="quitar()">Quitar acceso a este trabajador</button>';
+ var yo=p.id===S.user.id,ts=S.tareas.filter(function(t){return t.asignado_a===p.id}),vh=p.horas_jornal>0?p.jornal/p.horas_jornal:0;
+ return '<button class="back" onclick="go(\'equipo\')">‹ Equipo</button><div class="card"><h1>'+esc(p.nombre||p.email)+'</h1><div class="sub" style="margin-top:6px">'+esc(p.email)+'</div>'
+ +fld('wn','Nombre','',p.nombre)
+ +'<label for="wr">Tipo de usuario</label><select id="wr"'+(yo?' disabled':'')+'><option value="trabajador"'+(p.rol==='trabajador'?' selected':'')+'>Usuario (trabajador)</option><option value="admin"'+(p.rol==='admin'?' selected':'')+'>Administrador</option></select>'+(yo?'<div class="sub" style="margin-top:6px">No podés cambiar tu propio tipo de usuario.</div>':'')
+ +'<label for="ao">Obra asignada</label>'+osel('ao',p.obra_id,1)
+ +fld('wj','Jornal ($ por jornada)','0',p.jornal||0,'number')+fld('wh','Horas por jornada','8',p.horas_jornal||8,'number')
+ +'<div class="sub" style="margin-top:10px">Valor hora: <b id="wv" style="color:var(--lime)">'+m(vh)+'</b> · se suma como mano de obra al marcar la salida</div>'
+ +'<button class="btn main wide" style="width:100%;margin-top:14px" onclick="guardarTrab()">Guardar cambios</button></div>'
+ +(p.rol==='trabajador'?'<div class="sec">Tareas</div><button class="btn main wide" style="width:100%;margin-bottom:12px" onclick="go(\'ntarea\')">'+ico('add')+'Nueva tarea</button>'+(ts.map(function(t){return tcard(t,1)}).join('')||'<div class="sub">Sin tareas.</div>'):'')
+ +(yo?'':'<button class="x" style="width:100%;margin-top:18px" onclick="quitar()">Quitar acceso a este usuario</button>');
 }
-async function asignar(){var r=await SB.from('perfiles').update({obra_id:$('ao').value||null}).eq('id',S.tsel);await fin(r,'Asignación guardada')}
+function vh(){var w=$('wv');if(!w)return;var j=parseFloat($('wj').value)||0,k=parseFloat($('wh').value)||0;w.textContent=k>0?m(j/k):'—'}
+document.addEventListener('input',function(e){if(e.target&&(e.target.id==='wj'||e.target.id==='wh'))vh()});
+async function guardarTrab(){
+ var p=S.perfiles.filter(function(x){return x.id===S.tsel})[0],n=$('wn').value.trim(),j=parseFloat($('wj').value),k=parseFloat($('wh').value);
+ if(!n||!(j>=0)||!(k>0)){S.toast='Revisá el nombre, el jornal y las horas por jornada';render();clear();return}
+ var u={nombre:n,obra_id:$('ao').value||null,jornal:j,horas_jornal:k};
+ if(p.id!==S.user.id)u.rol=$('wr').value;
+ var r=await SB.from('perfiles').update(u).eq('id',p.id);await fin(r,'Cambios guardados');
+}
 async function quitar(){if(!confirm('¿Quitar el acceso de '+pn(S.tsel)+'? Ya no podrá ver ninguna obra.'))return;var r=await SB.from('perfiles').update({rol:'pendiente',obra_id:null}).eq('id',S.tsel);if(await fin(r,'Acceso quitado')){S.view='equipo';render()}}
 function ntarea(){
  var p=S.perfiles.filter(function(x){return x.id===S.tsel})[0];if(!p)return equipo();var o=ob(p.obra_id);
