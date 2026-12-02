@@ -1,0 +1,9 @@
+{
+  "appId": "com.nexoobras.app",
+  "appName": "NEXO Obras",
+  "webDir": "www",
+  "server": {
+    "url": "https://stiatlantida-ops.github.io/nexo-obras/",
+    "cleartext": false
+  }
+}
