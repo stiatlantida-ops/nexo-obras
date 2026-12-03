@@ -24,29 +24,26 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Instalar dependencias
-        run: npm install
+        run: |
+          npm install
+          pip install pillow
 
       - name: Crear el proyecto Android
         run: npx cap add android
 
       - name: Permiso de cámara
         run: |
-          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
-          grep -n "CAMERA" android/app/src/main/AndroidManifest.xml
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+          cat $M
 
-      - name: Ícono de NEXO
-        continue-on-error: true
-        run: |
-          SRC=../icon-maskable-512.png
-          [ -f "$SRC" ] || SRC=../icon-512.png
-          R=android/app/src/main/res
-          for d in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
-            set -- $d
-            convert "$SRC" -resize ${2}x${2} $R/mipmap-$1/ic_launcher.png
-            convert "$SRC" -resize ${2}x${2} $R/mipmap-$1/ic_launcher_round.png
-            convert "$SRC" -resize ${3}x${3} $R/mipmap-$1/ic_launcher_foreground.png
-          done
+      - name: Ícono y pantalla de arranque
+        run: python make_icons.py
 
       - name: Compilar el APK
         working-directory: apk/android
