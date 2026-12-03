@@ -211,7 +211,7 @@ function suscribir(){
  if(S.ch||!S.user)return;
  S.ch=SB.channel('av-'+S.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notificaciones',filter:'user_id=eq.'+S.user.id},function(p){
   var n=p.new;S.toast=n.titulo+(n.mensaje?': '+n.mensaje:'');
-  try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.showNotification(n.titulo,{body:n.mensaje||'',icon:'icon-192.png'})})}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.showNotification(n.titulo,{body:n.mensaje||'',icon:'icon-192.png',tag:String(n.id)})})}catch(e){}
   cargar().then(clear)}).subscribe();
 }
 function home(){
@@ -223,7 +223,7 @@ function home(){
  +fichaje()+atencion()+misTareas()
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")+q(0,'obras','Mis obras',S.obras.length+' proyectos',"go('obras')")+q(0,'ia','Preguntar a NEXO','Asistente',"go('ia')")+'</div>'
  +'<div class="sec">Actividad reciente</div><div class="card">'+rec+'</div>'
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.2 · tareas y fotos</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.5 · alta de usuarios</div>';
 }
 function misTareas(){
  var a=S.tareas.filter(function(t){return t.asignado_a===S.user.id&&t.estado!=='completada'});
@@ -426,7 +426,7 @@ function homeW(){
  +'<div class="sec">Accesos rápidos</div><div class="quick">'+q(1,'money','Registrar gasto','En segundos',"S.tipo='Gasto';go('add')")+q(1,'clock','Cargar jornada','Horas del día',"S.tipo='Horas';go('add')")
  +'<label class="btn">'+ico('cam')+'Sacar foto<small>Avance de obra</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="subir(this)"></label>'+q(0,'tasks','Mis tareas',pend.length+' pendientes',"go('tareas')")+'</div><label class="btn wide" style="min-height:56px;margin-top:10px">'+ico('img')+'Elegir foto de la galería<input type="file" accept="image/*" style="display:none" onchange="subir(this)"></label>'
  +'<div class="sec">Tareas pendientes</div>'+(pend.slice(0,3).map(function(t){return tcard(t,0)}).join('')||'<div class="card sub">No tenés tareas pendientes.</div>')
- +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.2</div>';
+ +'<button class="back" onclick="salir()">'+ico('out')+'Cerrar sesión</button><div class="note">Versión 1.5</div>';
 }
 function tareasW(){
  var ts=S.tareas.slice().sort(function(a,b){return (a.estado==='completada')-(b.estado==='completada')});
@@ -449,20 +449,31 @@ function ntrab(){
  return '<button class="back" onclick="go(\'equipo\')">‹ Equipo</button><h1>Nuevo trabajador</h1><div class="sub" style="margin-top:6px">Se crea su cuenta con la contraseña que elijas.</div>'
  +fld('tn','Nombre','Ej: Carlos Díaz','')+fld('te','Correo','trabajador@correo.com','','email')+fld('tp','Contraseña (6 o más caracteres)','','')+'<label for="to">Obra asignada</label>'+osel('to',S.sel,1)
  +fld('tj','Jornal ($ por jornada)','0','','number')+fld('tv','Horas por jornada','8','8','number')
- +'<button class="save" id="sv" onclick="saveTrab()">Crear trabajador</button><div class="note">El valor hora es el jornal dividido las horas por jornada. Al marcar la salida se suma como mano de obra a la obra. Si el trabajador no puede ingresar, en Supabase desactivá «Confirm email» (Authentication > Sign In / Providers > Email).</div>';
+ +'<div id="trerr" class="note" style="margin:14px 0 0;font-size:15px;line-height:1.4"></div><button class="save" id="sv" onclick="saveTrab()">Crear trabajador</button><div class="note">El valor hora es el jornal dividido las horas por jornada. Al marcar la salida se suma como mano de obra a la obra. Si el trabajador no puede ingresar, en Supabase desactivá «Confirm email» (Authentication > Sign In / Providers > Email).</div>';
 }
 async function saveTrab(){
  var n=$('tn').value.trim(),e=$('te').value.trim().toLowerCase(),p=$('tp').value,o=$('to').value||null,j=parseFloat($('tj').value)||0,hh=parseFloat($('tv').value)||8;
- if(!n||!e||p.length<6||!(hh>0)){tst('Completá nombre, correo y una contraseña de 6 o más caracteres',4000);return}
- $('sv').disabled=true;
- var r,msg='';
- try{r=await SB.functions.invoke('crear-usuario',{body:{nombre:n,email:e,password:p,obra_id:o,jornal:j,horas_jornal:hh}})}catch(x){r={error:x}}
- if(!r.error&&r.data&&r.data.error)r={error:{message:r.data.error}};
- if(r.error){
-  msg=r.error.message||'error';
-  try{if(r.error.context){if(r.error.context.status===404)msg='la función «crear-usuario» todavía no está publicada en Supabase';else{var jj=await r.error.context.json();if(jj&&jj.error)msg=jj.error}}}catch(z){}
-  $('sv').disabled=false;tst('No se pudo crear: '+msg,7000);return}
- S.toast='Trabajador creado';await cargar();clear();S.view='equipo';render();
+ var msg=function(t,aviso){var x=$('trerr'),b=$('sv');if(b){b.disabled=false;b.textContent='Crear trabajador'}if(x){x.textContent=t;x.style.color=aviso?'var(--amber)':'var(--warn)'}};
+ if(!n||!e||p.length<6||!(hh>0)){msg('Completá nombre, correo y una contraseña de 6 o más caracteres.');return}
+ $('sv').disabled=true;$('sv').textContent='Creando…';$('trerr').textContent='';
+ var listo=async function(){S.toast='Trabajador creado';await cargar();clear();S.view='equipo';render()};
+ var r;try{r=await SB.functions.invoke('crear-usuario',{body:{nombre:n,email:e,password:p,obra_id:o,jornal:j,horas_jornal:hh}})}catch(x){r={error:x}}
+ if(!r.error&&r.data&&r.data.error)r={error:{message:r.data.error,context:{status:400}}};
+ if(!r.error){await listo();return}
+ var c=r.error.context,sc=c&&c.status,m=r.error.message||'error';
+ try{if(c&&c.json){var jj=await c.json();if(jj&&(jj.error||jj.message))m=jj.error||jj.message}}catch(z){}
+ if(sc&&sc!==404){msg('No se pudo crear: '+m+(sc===401?' (en la función «crear-usuario» apagá la verificación de JWT)':''));return}
+ var T=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ var a=await T.auth.signUp({email:e,password:p,options:{data:{nombre:n}}});
+ if(a.error||!a.data||!a.data.user){
+  m=(a.error&&a.error.message)||'no se pudo crear la cuenta';
+  if(/registered|already/i.test(m))m='ese correo ya tiene una cuenta. Buscalo en Supabase > Authentication > Users; si quedó sin confirmar, corré el SQL que confirma las cuentas.';
+  else if(/rate limit|security purposes/i.test(m))m='Supabase limitó el envío de correos de confirmación. Esperá un rato o apagá «Confirm email» y probá de nuevo.';
+  msg('No se pudo crear: '+m);return}
+ var up=await SB.from('perfiles').upsert({id:a.data.user.id,email:e,nombre:n,rol:'trabajador',obra_id:o,jornal:j,horas_jornal:hh});
+ if(up.error){msg('La cuenta se creó pero no se pudo cargar su perfil: '+up.error.message);return}
+ if(!a.data.session){await cargar();msg('Se creó la cuenta, pero Supabase exige confirmar el correo y el trabajador no va a poder ingresar todavía. Apagá «Confirm email» (Authentication > Sign In / Providers > Email) y corré en SQL Editor: update auth.users set email_confirmed_at = now() where email_confirmed_at is null;',1);return}
+ await listo();
 }
 function trab(){
  var p=S.perfiles.filter(function(x){return x.id===S.tsel})[0];if(!p)return equipo();
